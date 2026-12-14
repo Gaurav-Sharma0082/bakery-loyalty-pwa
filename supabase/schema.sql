@@ -89,7 +89,7 @@ language plpgsql security definer set search_path=public as $$
 declare nm text; ph text;
 begin
  nm:=coalesce(new.raw_user_meta_data->>'full_name','Customer');
- ph:=new.phone;
+ ph:=coalesce(new.phone,new.raw_user_meta_data->>'phone');
  insert into public.profiles(id,role,full_name,phone) values(new.id,'customer',nm,ph)
  on conflict(id) do update set full_name=excluded.full_name,phone=excluded.phone;
  if ph is not null then

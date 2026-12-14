@@ -1,45 +1,70 @@
-# Bakery Loyalty PWA
+# Bakery Loyalty PWA — Mobile Number + Password (No OTP)
 
-GitHub Pages frontend + Supabase database/auth for a single-branch bakery loyalty programme.
+A GitHub Pages PWA frontend with Supabase Auth and Postgres for a single-branch bakery loyalty programme.
 
-## Business rules
-- Every eligible ₹500 of a single bill earns 1 stamp (`floor(bill / 500)`). No remainder carry-forward.
+## Customer login design
+- Customer enters **name + Indian mobile number + password** to register.
+- Returning customer enters **mobile number + password**.
+- No SMS OTP, email OTP, magic link, Twilio, or other SMS provider is used.
+- The app internally maps the normalized mobile number to a deterministic synthetic email alias because Supabase's password sign-in API uses an email or phone identifier. The customer never sees this alias.
+- Example alias format: `customer-919876543210@members.example.com`.
+- The alias is not a real mailbox. Do not use it for email/password recovery. Password recovery must be owner-assisted until a verified recovery channel is added.
+- Phone ownership is not verified by OTP. Staff should confirm the mobile number in person before treating it as trusted.
+
+## Supabase Auth settings — match these exactly
+In **Authentication → Sign In / Providers → Email**:
+1. Enable Email provider: **ON**.
+2. Confirm email / email confirmations: **OFF** (required for automatic self-registration with a synthetic alias).
+3. Secure email change: may remain **ON**; this app does not expose email changes.
+4. Secure password change: **ON** is recommended.
+5. Require current password when updating: **ON** is recommended.
+6. Minimum password length: **8**.
+7. Password requirements: **No required characters** (or a stricter policy if desired; users must comply).
+8. Enable magic links and email OTP: **OFF** (not used by this app).
+
+In **Authentication → Sign In / Providers → Phone**:
+- Enable Phone provider: **OFF**.
+- No SMS provider credentials are needed.
+
+Do not turn Email confirmations back ON unless the app is redesigned to collect and verify real email addresses. Do not configure Twilio for this login architecture.
+
+## Database setup
+### New Supabase project (empty database)
+1. Open Supabase → SQL Editor → New query.
+2. Run `supabase/schema.sql` once.
+
+### Existing project where the earlier CRM schema was already installed
+1. Do NOT run `schema.sql` again.
+2. Run `supabase/migration-phone-password-no-sms.sql` once.
+
+### Promote the first owner account
+1. Deploy the PWA and register your own account using your own name, mobile and password.
+2. Open Supabase → SQL Editor.
+3. Open `supabase/bootstrap-owner.sql`, replace `+91XXXXXXXXXX` in both places with your exact normalized phone number, then run it.
+4. Sign out and sign back in. Your profile should now have role `owner`.
+
+New self-registrations are assigned the `customer` role automatically. To promote a trusted employee, run a similar SQL update with `role = 'staff'` and that employee's registered phone number. Never let a customer choose their own role.
+
+## Frontend configuration
+At the top of `app.js`, set:
+- `SUPABASE_URL`: Project URL only, e.g. `https://project-ref.supabase.co` (no `/rest/v1/`).
+- `SUPABASE_ANON_KEY`: Supabase Publishable key (`sb_publishable_...`).
+
+Never put a Supabase Secret key or legacy `service_role` key in frontend code or GitHub.
+
+## GitHub Pages deployment
+1. Upload the contents of this project folder to the repository root (not the containing folder itself).
+2. GitHub repository → Settings → Pages.
+3. Select **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
+4. Copy the published GitHub Pages URL.
+5. Supabase → Authentication → URL Configuration: set Site URL to that URL and add it to Redirect URLs.
+6. After updating files, commit changes and hard-refresh the site (`Ctrl+Shift+R`). The service worker cache is versioned; the new version below invalidates the old static cache.
+
+## Loyalty rules
+- Every eligible ₹500 of a single bill earns 1 stamp (`floor(eligible bill / 500)`). No remainder carry-forward.
 - 10 stamps issue a ₹100 coupon.
-- Coupon expires after 7 days.
-- Minimum redemption bill is ₹500.
-- Customer sign-in uses Supabase phone OTP; customer profile is created from the OTP user's `full_name` metadata.
-
-## 1. Create Supabase project
-1. Create a project at https://supabase.com.
-2. Open SQL Editor and run `supabase/schema.sql`.
-3. In Authentication > Providers, enable Phone and configure an SMS provider. Supabase phone OTP requires a configured SMS provider; provider fees/limits may apply.
-4. In Authentication > URL Configuration, add your GitHub Pages URL to Site URL and Redirect URLs.
-5. Copy Project URL and anon/public key from Project Settings > API.
-6. Paste them into `SUPABASE_URL` and `SUPABASE_ANON_KEY` at the top of `app.js`. Never use the `service_role` key in browser code.
-
-## 2. Create owner and staff accounts
-1. Register/sign in using the app phone form after deploying it.
-2. In Supabase SQL Editor, promote your own profile:
-   `update public.profiles set role='owner' where phone='+91XXXXXXXXXX';`
-3. Register each staff member using the app, then:
-   `update public.profiles set role='staff' where phone='+91XXXXXXXXXX';`
-4. Sign out and sign in again so the role is refreshed in the app.
-
-## 3. Deploy on GitHub Pages
-1. Create a **public** GitHub repository (GitHub Pages is free for public repositories on GitHub Free).
-2. Upload all files and folders from this project to the repository root.
-3. Open Settings > Pages.
-4. Under Build and deployment, choose Deploy from a branch, branch `main`, folder `/ (root)`; Save.
-5. Wait for GitHub Pages to publish the site. Add the published URL to Supabase Auth URL Configuration.
-
-## 4. Current implementation scope
-- Phone OTP sign-in and customer profile bootstrap.
-- Customer loyalty card, reward list and purchase history views.
-- Staff customer lookup, purchase recording and coupon redemption via database RPC functions.
-- Owner customer directory and basic counts.
-- Installable PWA shell and static asset caching.
+- Coupon expiry: 7 days.
+- Minimum redemption bill: ₹500.
 
 ## Important launch limitations
-This is a starter MVP, not yet a complete production CRM. Before real customer use, complete and test: profile bootstrap for existing auth users, owner/staff provisioning through a trusted admin path, robust OTP abuse controls, audit logs, transaction reversal/refund handling, reward settings UI, feedback submission UI, QR token generation/scanning, data export/deletion workflows, privacy notice/consent, and mobile/browser security testing. The current staff lookup uses exact phone number rather than camera QR scanning. The owner directory is intentionally basic. Do not expose service-role keys in `app.js`.
-
-The app does not store stamp or coupon transactions offline. The backend database is the source of truth.
+This is an MVP starter, not a fully audited production CRM. Before public launch, test RLS and every role, add a verified password recovery process, rate limiting/abuse controls, staff onboarding, audit logs, reversal/refund workflows, QR scanner, feedback UI, data export/deletion process, privacy notice and consent. Customer phone ownership is not proven by password-only registration. Never expose Supabase Secret/service-role keys.

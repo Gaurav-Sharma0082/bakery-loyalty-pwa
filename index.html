@@ -11,14 +11,16 @@
   <main>
     <section id="setupNotice" class="notice hidden"><b>Setup required</b><p>Add your Supabase project URL and anon key in <code>app.js</code>, then run <code>supabase/schema.sql</code> in Supabase SQL Editor.</p></section>
     <section id="authView" class="panel auth-panel">
-      <p class="eyebrow">WELCOME BACK</p><h1>Bakery Loyalty Club</h1><p class="muted">Sign in with your mobile number. New customers can create their account using the same form.</p>
-      <label>Mobile number<input id="phone" type="tel" placeholder="+91 9876543210" autocomplete="tel"></label>
-      <label id="nameWrap">Your name<input id="fullName" type="text" placeholder="Your full name" autocomplete="name"></label>
-      <div class="actions"><button id="sendOtp">Send OTP / Create account</button></div>
-      <label id="otpWrap" class="hidden">OTP code<input id="otp" inputmode="numeric" placeholder="Enter verification code"></label>
-      <button id="verifyOtp" class="secondary hidden">Verify and continue</button>
+      <p class="eyebrow">WELCOME TO OUR BAKERY</p><h1>Bakery Loyalty Club</h1><p id="authIntro" class="muted">Create an account or sign in using your Indian mobile number and password. No OTP required.</p>
+      <label>Mobile number<input id="phone" type="tel" placeholder="+91 9876543210" autocomplete="tel" inputmode="tel"></label>
+      <label id="nameWrap" class="hidden">Your name<input id="fullName" type="text" placeholder="Your full name" autocomplete="name"></label>
+      <label>Password<input id="password" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8"></label>
+      <label id="confirmPasswordWrap" class="hidden">Confirm password<input id="confirmPassword" type="password" placeholder="Re-enter your password" autocomplete="new-password" minlength="8"></label>
+      <div class="actions"><button id="submitAuth">Sign in</button></div>
       <p id="authMessage" class="message" aria-live="polite"></p>
-      <p class="tiny">By continuing, you agree to the bakery's loyalty programme terms and privacy notice.</p>
+      <p class="tiny" id="phoneNotice">Use your mobile number and password. No SMS or email OTP is sent. Please provide a number you can be reached on; bakery staff may confirm it in person.</p>
+      <button id="toggleAuthMode" class="secondary small" type="button">New here? Create an account</button>
+      <p class="tiny">By continuing, you agree to the bakery's loyalty programme terms and privacy notice. If you forget your password, contact the bakery owner for account assistance.</p>
     </section>
 
     <section id="customerView" class="hidden">
