@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#8b4b32"><meta name="description" content="Bakery digital loyalty card and customer rewards">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+  <title>Bakery Rewards</title>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#">🍰 Bakery Rewards</a><span id="connection" class="pill">Not connected</span></header>
+  <main>
+    <section id="setupNotice" class="notice hidden"><b>Setup required</b><p>Add your Supabase project URL and anon key in <code>app.js</code>, then run <code>supabase/schema.sql</code> in Supabase SQL Editor.</p></section>
+    <section id="authView" class="panel auth-panel">
+      <p class="eyebrow">WELCOME BACK</p><h1>Bakery Loyalty Club</h1><p class="muted">Sign in with your mobile number. New customers can create their account using the same form.</p>
+      <label>Mobile number<input id="phone" type="tel" placeholder="+91 9876543210" autocomplete="tel"></label>
+      <label id="nameWrap">Your name<input id="fullName" type="text" placeholder="Your full name" autocomplete="name"></label>
+      <div class="actions"><button id="sendOtp">Send OTP / Create account</button></div>
+      <label id="otpWrap" class="hidden">OTP code<input id="otp" inputmode="numeric" placeholder="Enter verification code"></label>
+      <button id="verifyOtp" class="secondary hidden">Verify and continue</button>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+      <p class="tiny">By continuing, you agree to the bakery's loyalty programme terms and privacy notice.</p>
+    </section>
+
+    <section id="customerView" class="hidden">
+      <div class="welcome"><div><p class="eyebrow">YOUR LOYALTY CARD</p><h1>Hello, <span id="customerName">Customer</span>!</h1><p class="muted">Every eligible ₹500 earns 1 stamp.</p></div><button id="signOut" class="secondary small">Sign out</button></div>
+      <article class="loyalty-card"><div class="card-head"><span>🍰 BAKERY REWARDS</span><span class="pill light">MEMBER</span></div><p class="muted light-text">Your stamp progress</p><div id="stampGrid" class="stamp-grid"></div><div class="card-foot"><strong id="stampCount">0 / 10 stamps</strong><span>10 stamps = ₹100 OFF</span></div></article>
+      <div class="grid two"><article class="panel"><p class="eyebrow">AVAILABLE REWARDS</p><h2 id="rewardCount">0</h2><p class="muted">Coupons ready to use</p></article><article class="panel"><p class="eyebrow">TOTAL VISITS</p><h2 id="visitCount">0</h2><p class="muted">Recorded purchases</p></article></div>
+      <article class="panel"><div class="section-head"><h2>My rewards</h2><button id="refreshCustomer" class="secondary small">Refresh</button></div><div id="rewardsList" class="empty">No rewards yet. Keep collecting stamps!</div></article>
+      <article class="panel"><h2>Recent visits</h2><div id="historyList" class="empty">No purchases recorded yet.</div></article>
+    </section>
+
+    <section id="staffView" class="hidden">
+      <div class="welcome"><div><p class="eyebrow">STAFF WORKSPACE</p><h1>Counter dashboard</h1><p class="muted">Scan a member QR or search by mobile number.</p></div><button id="staffSignOut" class="secondary small">Sign out</button></div>
+      <article class="panel"><h2>Find customer</h2><label>Mobile number<input id="lookupPhone" type="tel" placeholder="Customer mobile number"></label><button id="lookupCustomer">Search customer</button><div id="lookupResult" class="message"></div></article>
+      <article id="salePanel" class="panel hidden"><h2>Record purchase</h2><p id="selectedCustomer" class="muted"></p><label>Bill amount (₹)<input id="billAmount" type="number" min="1" step="0.01" placeholder="500"></label><button id="recordSale">Confirm purchase & award stamps</button><p id="saleMessage" class="message" aria-live="polite"></p></article>
+      <article class="panel"><h2>Redeem coupon</h2><label>Coupon code<input id="couponCode" placeholder="Enter customer coupon"></label><label>Current bill amount (₹)<input id="redeemBill" type="number" min="0" step="0.01" placeholder="500"></label><button id="redeemCoupon">Validate & redeem ₹100 coupon</button><p id="redeemMessage" class="message" aria-live="polite"></p></article>
+    </section>
+
+    <section id="ownerView" class="hidden">
+      <div class="welcome"><div><p class="eyebrow">OWNER CONSOLE</p><h1>Business overview</h1><p class="muted">Your loyalty programme at a glance.</p></div><button id="ownerSignOut" class="secondary small">Sign out</button></div>
+      <div class="grid two"><article class="panel"><p class="eyebrow">CUSTOMERS</p><h2 id="totalCustomers">—</h2></article><article class="panel"><p class="eyebrow">PURCHASES</p><h2 id="totalPurchases">—</h2></article></div>
+      <article class="panel"><div class="section-head"><h2>Customer directory</h2><button id="refreshOwner" class="secondary small">Refresh</button></div><div id="customerTable" class="empty">Loading…</div></article>
+      <article class="panel"><h2>Programme settings</h2><div class="settings"><div><b>₹500</b><span>Per stamp</span></div><div><b>10</b><span>Stamps per reward</span></div><div><b>₹100</b><span>Discount</span></div><div><b>7 days</b><span>Coupon validity</span></div><div><b>₹500</b><span>Minimum redemption bill</span></div></div></article>
+    </section>
+  </main>
+  <footer>Bakery Rewards · Customer loyalty programme</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body></html>
