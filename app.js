@@ -1,6 +1,6 @@
 // Public anon key is designed for browser use. Never put a Supabase service_role key here.
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://ibywguospuiayygivjzp.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_dSNDlm8zWn6rAb79TspIqw_kG0U8Q7h';
 const configured = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_ANON_KEY.includes('YOUR_');
 const $ = id => document.getElementById(id);
 let db=null, selectedCustomer=null;
